@@ -31,4 +31,13 @@ public final class AuthConstant {
 
     /** JWT claim：用户 ID */
     public static final String CLAIM_USER_ID = "userId";
+
+    /** JWT claim：客户端类型 ADMIN / PORTAL */
+    public static final String CLAIM_CLIENT_TYPE = "clientType";
+
+    public static final String CLIENT_ADMIN = "ADMIN";
+    public static final String CLIENT_PORTAL = "PORTAL";
+
+    /** 网关向下传递客户端类型 */
+    public static final String CLIENT_TYPE_HEADER = "X-Client-Type";
 }

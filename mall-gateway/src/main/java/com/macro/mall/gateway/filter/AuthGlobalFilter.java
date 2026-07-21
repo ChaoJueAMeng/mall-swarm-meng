@@ -25,22 +25,21 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * 网关全局 JWT 过滤器。
- * <p>
- * 对比苍穹外卖：苍穹在单体里用 HandlerInterceptor 拦截；
- * 微服务里请求先进 Gateway，在这里统一验 token，再转发到具体服务。
- * Gateway 基于 WebFlux，不能用 Servlet 拦截器，所以用 GlobalFilter。
- */
 @Component
 public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
-    /** 白名单：登录等接口无需 token */
     private static final List<String> WHITE_LIST = Arrays.asList(
             "/mall-admin/admin/login",
+            "/mall-admin/admin/loadByUsername",
+            "/mall-portal/sso/login",
+            "/mall-portal/sso/register",
+            "/mall-portal/sso/loadByUsername",
+            "/mall-auth/oauth/token",
+            "/mall-search/esProduct/search",
+            "/mall-search/esProduct/importAll",
             "/mall-demo/hello"
     );
 
@@ -61,11 +60,12 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             Claims claims = JwtUtil.parseToken(token);
             String username = JwtUtil.getUsername(claims);
             Long userId = JwtUtil.getUserId(claims);
+            String clientType = JwtUtil.getClientType(claims);
 
-            // 把用户信息塞进请求头，下游服务可直接读取（后续可用 ThreadLocal 承接）
             ServerHttpRequest request = exchange.getRequest().mutate()
                     .header(AuthConstant.USER_HEADER, username == null ? "" : username)
                     .header(AuthConstant.USER_ID_HEADER, userId == null ? "" : String.valueOf(userId))
+                    .header(AuthConstant.CLIENT_TYPE_HEADER, clientType == null ? "" : clientType)
                     .build();
             return chain.filter(exchange.mutate().request(request).build());
         } catch (Exception e) {

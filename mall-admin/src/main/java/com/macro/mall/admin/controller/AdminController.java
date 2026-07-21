@@ -1,35 +1,42 @@
 package com.macro.mall.admin.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.macro.mall.admin.dto.LoginParam;
+import com.macro.mall.admin.mapper.UmsAdminMapper;
+import com.macro.mall.admin.model.UmsAdmin;
+import com.macro.mall.admin.service.AdminService;
 import com.macro.mall.common.api.CommonResult;
-import com.macro.mall.common.constant.AuthConstant;
-import com.macro.mall.common.util.JwtUtil;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * 演示登录：账号 admin / 密码 123456
- * 阶段 2 会改成查库 + 密码加密。
- */
 @RestController
 @RequestMapping("/admin")
+@RequiredArgsConstructor
 public class AdminController {
+
+    private final AdminService adminService;
+    private final UmsAdminMapper adminMapper;
 
     @PostMapping("/login")
     public CommonResult<Map<String, Object>> login(@RequestBody LoginParam param) {
-        if (!"admin".equals(param.getUsername()) || !"123456".equals(param.getPassword())) {
-            return CommonResult.failed("用户名或密码错误");
+        return adminService.login(param.getUsername(), param.getPassword());
+    }
+
+    /** 供 mall-auth Feign 拉取用户（含密码摘要），勿对公网暴露敏感语义 */
+    @GetMapping("/loadByUsername")
+    public CommonResult<Map<String, Object>> loadByUsername(@RequestParam String username) {
+        UmsAdmin admin = adminMapper.selectOne(new LambdaQueryWrapper<UmsAdmin>()
+                .eq(UmsAdmin::getUsername, username));
+        if (admin == null) {
+            return CommonResult.failed("用户不存在");
         }
-        String token = JwtUtil.createToken(1L, param.getUsername());
         Map<String, Object> data = new HashMap<>(4);
-        data.put("token", token);
-        data.put("tokenHead", AuthConstant.JWT_TOKEN_PREFIX);
-        data.put("username", param.getUsername());
-        return CommonResult.success(data, "登录成功");
+        data.put("id", admin.getId());
+        data.put("username", admin.getUsername());
+        data.put("password", admin.getPassword());
+        return CommonResult.success(data);
     }
 }

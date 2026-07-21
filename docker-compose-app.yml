@@ -1,0 +1,37 @@
+version: "3.8"
+
+# 业务服务编排示例（需先本地 mvn package，再构建镜像）
+# 学习阶段可继续用 IDE 启动各模块，本文件供阶段 5 对照练习
+
+services:
+  mall-monitor:
+    build: ./mall-monitor
+    ports:
+      - "8101:8101"
+
+  mall-gateway:
+    build: ./mall-gateway
+    ports:
+      - "8201:8201"
+    depends_on:
+      - mall-monitor
+
+  mall-admin:
+    build: ./mall-admin
+    ports:
+      - "8080:8080"
+
+  mall-portal:
+    build: ./mall-portal
+    ports:
+      - "8085:8085"
+
+  mall-auth:
+    build: ./mall-auth
+    ports:
+      - "8401:8401"
+
+  mall-search:
+    build: ./mall-search
+    ports:
+      - "8081:8081"

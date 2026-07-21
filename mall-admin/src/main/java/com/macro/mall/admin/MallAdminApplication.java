@@ -1,13 +1,12 @@
 package com.macro.mall.admin;
 
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
-/**
- * 后台管理服务。阶段 0 使用内存演示数据；阶段 2 接入 MySQL + MyBatis-Plus。
- */
 @EnableDiscoveryClient
+@MapperScan("com.macro.mall.admin.mapper")
 @SpringBootApplication
 public class MallAdminApplication {
 

@@ -1,0 +1,10 @@
+server:
+  port: 8101
+
+spring:
+  application:
+    name: mall-monitor
+  security:
+    user:
+      name: meng
+      password: 123456

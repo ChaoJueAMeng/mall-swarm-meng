@@ -14,11 +14,28 @@ spring:
           enabled: true
           lower-case-service-id: true
       routes:
-        # /mall-admin/** -> 去掉前缀后转发到 mall-admin 服务
         - id: mall-admin
           uri: lb://mall-admin
           predicates:
             - Path=/mall-admin/**
+          filters:
+            - StripPrefix=1
+        - id: mall-portal
+          uri: lb://mall-portal
+          predicates:
+            - Path=/mall-portal/**
+          filters:
+            - StripPrefix=1
+        - id: mall-auth
+          uri: lb://mall-auth
+          predicates:
+            - Path=/mall-auth/**
+          filters:
+            - StripPrefix=1
+        - id: mall-search
+          uri: lb://mall-search
+          predicates:
+            - Path=/mall-search/**
           filters:
             - StripPrefix=1
         - id: mall-demo
@@ -27,6 +44,20 @@ spring:
             - Path=/mall-demo/**
           filters:
             - StripPrefix=1
+  boot:
+    admin:
+      client:
+        url: http://localhost:8101
+        instance:
+          prefer-ip: true
+        username: meng
+        password: 123456
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
 
 logging:
   level:
